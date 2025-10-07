@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>নিগা ক্যালকুলেটর</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .quiz-title {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        .quiz-subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #222;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .question-number {
+            font-size: 1.2rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .option {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option.selected {
+            background-color: #1b5e20;
+            border-color: #4CAF50;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: #333;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .selected .option-letter {
+            background-color: #4CAF50;
+            color: #000;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #388E3C;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        button:disabled {
+            background-color: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+            background-color: #222;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 5rem;
+            color: #4CAF50;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+        }
+        
+        .message {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .restart-btn {
+            background-color: #2196F3;
+            margin-top: 20px;
+        }
+        
+        .restart-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-title {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1 class="quiz-title">নিগা ক্যালকুলেটর</h1>
+            <p class="quiz-subtitle">১০টি নিগামূলক প্রশ্নে আপনাকে স্বাগতম</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div id="quiz-content">
+            <div class="question-container">
+                <div class="question-number" id="question-number">প্রশ্ন ১/১০</div>
+                <h2 class="question-text" id="question-text"></h2>
+                <div class="options-container" id="options-container">
+                    <!-- Options will be dynamically added here -->
+                </div>
+            </div>
+            
+            <div class="quiz-footer">
+            <p class="footer-text">আরও নিগা হতে আমার সাথে যোগাযোগ করুন</p>
+            <a href="https://www.facebook.com/share/19mKiW3THx/" class="contact-link">যোগাযোগ করুন</a>
+        </div>
+            
+            <div class="navigation">
+                <button id="prev-btn" disabled>পূর্ববর্তী</button>
+                <button id="next-btn">পরবর্তী</button>
+            </div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <h2 class="result-title">আপনার ফলাফল</h2>
+            <div class="score" id="score">0%</div>
+            <p class="message" id="message"></p>
+            <button class="restart-btn" id="restart-btn">আবার খেলুন</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions in Bengali
+        const quizQuestions = [
+            {
+                question: "আপনার গায়ের রং?",
+                options: ["অনেক কালো (সূর্যের আলো শোষণ করি)", "কালো", "বাদামি", "উইগা"],
+                correct: 0
+            },
+            {
+                question: "মেয়েরা কি আপনাকে পাত্তা দেয়?",
+                options: ["হ্যাঁ", "না", "Hayre xomag", "আমি নিজেই তাদের পাত্তা দেয় না"],
+                correct: 3
+            },
+            {
+                question: "জাতির আব্বা বঙ্গবল্টুকে কবে নির্মমভাবে টপকানো হয়েছিল?",
+                options: ["২৬ মার্চ", "১৬ ডিসেম্বর", "১৫ আগষ্ট", "জয় বাংলা"],
+                correct: 1
+            },
+            {
+                question: "বাংলাদেশের জাতীয় পশু কি?",
+                options: ["আওয়ামী লীগ", "খাম্বা তারেক", "কালো জানোয়ার", "ময়ূর"],
+                correct: 2
+            },
+            {
+                question: "বঙ্গবল্টুর নগ্ন ছবি দেখে কতক্ষণ goon করবেন?",
+                options: ["১ ঘণ্টা", "২ মিনিট", "জয় বাংলা বলে ৩ ঘণ্টা", "১০ মিনিট"],
+                correct: 2
+            },
+            {
+                question: "বাংলাদেশের জাতীয় কবি কে?",
+                options: ["Didendronath Tagore", "Kayne Nazrul Islam", "Ashton Hall", "Ishowspeed"],
+                correct: 3
+            },
+            {
+                question: "বাংলাদেশের মুক্তিযুদ্ধ কত সালে হয়েছিল?",
+                options: ["১৯৬৫", "১৯৭১", "১৯৫২", "১৯৮১"],
+                correct: 1
+            },
+            {
+                question: "তুলাচাষ করার সময় যদি goon করতে ইচ্ছা হয় তখন কি করবেন?",
+                options: ["হ্যাঁ করব", "ইংরেজ মেয়েদের দেখে goon করব", "না করব না", "mewing এবং goon একসাথে করব"],
+                correct: 1
+            },
+            {
+                question: "রাস্তায় সাদা চামড়ার লোক দেখলে কি করবেন?",
+                options: ["পাথর মারবো", "ধরে পিটাবো", "চাবুক মেরে জোরপূর্বক তাকে দিয়ে তুলাচাষ করাবো", "তাকে যেতে দিবো"],
+                correct: 2
+            },
+            {
+                question: "সূর্যের আলো কত % রিফ্লেক্ট করেন?",
+                options: ["০%", "-৬৯%", "১০%", "১০০%"],
+                correct: 1
+            }
+        ];
+
+        // DOM elements
+        const questionNumberElement = document.getElementById('question-number');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const quizContent = document.getElementById('quiz-content');
+        const resultContainer = document.getElementById('result-container');
+        const scoreElement = document.getElementById('score');
+        const messageElement = document.getElementById('message');
+        const restartButton = document.getElementById('restart-btn');
+
+        // Quiz state
+        let currentQuestion = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let quizCompleted = false;
+
+        // Initialize the quiz
+        function initializeQuiz() {
+            showQuestion(currentQuestion);
+            updateProgressBar();
+            updateNavigationButtons();
+        }
+
+        // Display the current question
+        function showQuestion(index) {
+            const question = quizQuestions[index];
+            questionNumberElement.textContent = `প্রশ্ন ${index + 1}/${quizQuestions.length}`;
+            questionTextElement.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, optionIndex) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (userAnswers[index] === optionIndex) {
+                    optionElement.classList.add('selected');
+                }
+                
+                const optionLetter = document.createElement('div');
+                optionLetter.className = 'option-letter';
+                optionLetter.textContent = String.fromCharCode(65 + optionIndex); // A, B, C, D
+                
+                const optionText = document.createElement('div');
+                optionText.className = 'option-text';
+                optionText.textContent = option;
+                
+                optionElement.appendChild(optionLetter);
+                optionElement.appendChild(optionText);
+                
+                optionElement.addEventListener('click', () => selectOption(optionIndex));
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        // Handle option selection
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestion] = optionIndex;
+            showQuestion(currentQuestion);
+            updateNavigationButtons();
+        }
+
+        // Update navigation buttons state
+        function updateNavigationButtons() {
+            prevButton.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizQuestions.length - 1) {
+                nextButton.textContent = userAnswers[currentQuestion] !== null ? "ফলাফল দেখুন" : "পরবর্তী";
+            } else {
+                nextButton.textContent = "পরবর্তী";
+                nextButton.disabled = userAnswers[currentQuestion] === null;
+            }
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Navigate to next question
+        function nextQuestion() {
+            if (currentQuestion < quizQuestions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateProgressBar();
+                updateNavigationButtons();
+            } else {
+                showResults();
+            }
+        }
+
+        // Navigate to previous question
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateProgressBar();
+                updateNavigationButtons();
+            }
+        }
+
+        // Show quiz results
+        function showResults() {
+            const correctAnswers = userAnswers.reduce((count, answer, index) => {
+                return count + (answer === quizQuestions[index].correct ? 1 : 0);
+            }, 0);
+            
+            const percentage = Math.round((correctAnswers / quizQuestions.length) * 100);
+            
+            scoreElement.textContent = `${percentage}%`;
+            
+            let message = "";
+            if (percentage >= 90) {
+                message = "অভিনন্দন! আপনি একজন গর্বিত নিগা!";
+            } else if (percentage >= 70) {
+                message = "ভালো করেছেন! আরো বেশি নিগা হতে হবে।";
+            } else if (percentage >= 50) {
+                message = "আপনি তো নিগাদের কাতারে পড়েন না।";
+            } else {
+                message = "নিগা হওয়া এত সহজ না gonab।";
+            }
+            
+            messageElement.textContent = message;
+            
+            quizContent.style.display = 'none';
+            resultContainer.style.display = 'block';
+            quizCompleted = true;
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            quizCompleted = false;
+            
+            quizContent.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            initializeQuiz();
+        }
+
+        // Event listeners
+        prevButton.addEventListener('click', prevQuestion);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Initialize the quiz when the page loads
+        window.addEventListener('DOMContentLoaded', initializeQuiz);
+    </script>
+</body>
+</html>
